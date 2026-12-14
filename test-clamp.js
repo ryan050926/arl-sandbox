@@ -20,6 +20,16 @@ for (const b of bad) {
   assert.throws(() => clamp(5, 0, b), Error, `max=${String(b)}`);
 }
 
+// Rejected objects with throwing conversion methods must still yield an Error
+const hostile = {
+  toString() { throw 'boom'; },
+  valueOf() { throw 'boom'; },
+  [Symbol.toPrimitive]() { throw 'boom'; },
+};
+for (const args of [[hostile, 0, 10], [5, hostile, 10], [5, 0, hostile]]) {
+  assert.throws(() => clamp(...args), (err) => err instanceof Error && /must be a finite number/.test(err.message));
+}
+
 // min > max
 assert.throws(() => clamp(5, 10, 0), /min .* must not be greater than max/);
 

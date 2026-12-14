@@ -2,7 +2,8 @@
 
 function assertFiniteNumber(name, v) {
   if (typeof v !== 'number' || !Number.isFinite(v)) {
-    throw new Error(`clamp: ${name} must be a finite number, got ${String(v)}`);
+    // Never stringify `v`: it may run user-defined conversion code.
+    throw new Error(`clamp: ${name} must be a finite number`);
   }
 }
 
